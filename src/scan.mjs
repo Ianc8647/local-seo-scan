@@ -31,7 +31,7 @@ export async function ranks(state, id, notes, log, search=mapSearch) {
       const t = queue.shift();
       log('Checking '+t.town);
       try {
-        const results = await search(state.identity.trade,t.lat,t.lon,{pages:3});
+        const results = await search(state.identity.trade,t.lat,t.lon,{pages:id?3:1});
         const at = results.findIndex(p=>p.id===id);
         t.rank = !results.length ? 'No results' : !id ? 'Unmatched' : at<0 ? 'Outside '+results.length : at+1;
         t.top = results.slice(0,3).map(p=>p.id);
@@ -42,7 +42,7 @@ export async function ranks(state, id, notes, log, search=mapSearch) {
   return [...counts].sort((a,b)=>b[1]-a[1]);
 }
 
-export async function scan(options,log=()=>{}) {
+export async function scan(options,log=()=>{},output=deliver) {
   if (!options.plan) return prepare(options,log);
   const state = plans.get(options.plan);
   if (!state || state.site!==options.site || state.until<Date.now()) throw Error('Request a fresh estimate for this site.');
@@ -69,11 +69,12 @@ export async function scan(options,log=()=>{}) {
   const [counts,web] = await Promise.all([ranks(state,id,notes,log),readSite(state.site,{onPage:n=>log('Reading page '+n)}).catch(()=>{ notes.push('The full crawl failed. Only the first pages were available.'); return state.preview; })]);
   if (host(web.name)!==domain) throw Error('Website changed domain. Check the URL.');
   const own = audit(web,identity.trade,names);
-  identity.services = [...new Set([...identity.services,...own.services.map(s=>s.name)])];
+  identity.services = [...new Set([...identity.services,...own.jobs.keys()])];
   const rivals = [], labels = new Map(), jobs = [];
   if (id) labels.set(id,'You');
   counts.forEach(([place],i)=>labels.set(place,'Listing '+(i+1)));
-  const clientData = await client(web,identity,names,notes);
+  const clientData = await client(web,identity,names,notes).catch(()=>{ notes.push('Search Console data unavailable.'); });
+  const tasks=new Map();
   for (const [place,count] of counts.slice(0,5)) {
     const rival = {count,label:labels.get(place)};
     rivals.push(rival);
@@ -81,7 +82,17 @@ export async function scan(options,log=()=>{}) {
       const site = host(await website(place) || '');
       if (!site || site===domain) { notes.push(rival.label+' has no separate website to check.'); continue; }
       log('Checking '+site);
-      const other = await readSite(site,{max:40});
+      if (!tasks.has(site)) tasks.set(site,readSite(site,{max:40}).catch(()=>null));
+      rival.pending=tasks.get(site);
+    } catch { notes.push(rival.label+' website could not be checked.'); }
+  }
+  for (const [i,rival] of rivals.entries()) {
+    if (!rival.pending) continue;
+    const place=counts[i][0];
+    try {
+      const other=await rival.pending;
+      delete rival.pending;
+      if(!other) throw Error('Site unavailable');
       rival.site=other.name;
       rival.info=audit(other,identity.trade,names);
       labels.set(place,other.name);
@@ -94,6 +105,7 @@ export async function scan(options,log=()=>{}) {
   for (const url of web.skipped??[]) notes.push('Could not read '+url);
   for (const t of towns) {
     t.page=own.towns.get(t.town.toLowerCase());
+    t.listings=t.top?.map(id=>({id,label:labels.get(id)}));
     t.top3=t.top?.map(x=>labels.get(x)).join(', ')??'Unavailable';
     t.others=rivals.flatMap(r=>{
       const path=r.info?.towns.get(t.town.toLowerCase());
@@ -103,5 +115,5 @@ export async function scan(options,log=()=>{}) {
     t.gap=t.page?'Covered':t.others.length?'Check local coverage':'No matching page seen';
     if (!t.page && t.gsc?.impressions>=30) t.gap='Review '+(t.gsc.pageGoogleShows||'/')+' for local details';
   }
-  return deliver({identity,domain,km,own,rivals,jobs,towns,notes,clientData,options});
+  return output({identity,domain,km,own,rivals,jobs,towns,notes,clientData,options});
 }

@@ -26,10 +26,11 @@ export async function identify(web, options = {}) {
   const cities = await towns();
   if (!near && address?.addressLocality) near = [address.addressLocality,address.addressRegion || address.addressCountry?.name || address.addressCountry].filter(Boolean).join(', ');
   if (!near) {
-    const body = web.pages.map(x=>x.text).join('\n');
+    const body = web.pages.flatMap(x=>x.text.split('\n')).filter(l=>!/\b(?:up to|between|through to|from .+ to|across|serving|servicing)\b/i.test(l)).join('\n');
     const au = /\.au$/i.test(web.name) || /^\+61/.test(phone) || /\b(NSW|VIC|QLD|TAS|ACT|WA|NT|SA)\s+\d{4}\b/.test(body);
     const places = cities.filter(c=>c.country==='AU' && c.name.length>2).sort((a,b)=>b.name.length-a.name.length);
-    const addr = au && places.find(c=>contains(body,c.name+' '+states[+c.adminCode-1]));
+    const lines=body.split('\n').filter(l=>/\b(NSW|VIC|ACT|TAS|WA|SA|NT|QLD)\b/.test(l));
+    const addr = au && places.find(c=>lines.some(l=>contains(l,c.name+' '+states[+c.adminCode-1])));
     const matches = places.filter(c=>contains(p.h1+' '+p.title,c.name));
     const hit = addr || (matches.length && matches.every(c=>contains(matches[0].name,c.name)) && matches[0]);
     if (hit) near = hit.name + (addr ? ', '+states[+hit.adminCode-1] : au ? ', AU' : '');
@@ -54,7 +55,7 @@ export async function nearby(near, km) {
 
 export function audit(web, job, names) {
   const t = trade(job), info = read(web,t,names), home = web.pages[0];
-  const sorted = [...names].sort((a,b)=>b.length-a.length);
+  const sorted = [...new Set([...names,...info.names.values()])].sort((a,b)=>b.length-a.length);
   function mentions(s) {
     let rest = ' '+clean(s)+' ';
     return sorted.filter(n=>{
@@ -68,6 +69,11 @@ export function audit(web, job, names) {
     info.towns.set(n.toLowerCase(),new URL(home.url).pathname);
   const report = check(web,{known:names});
   const faults = report.findings;
+  for (const p of web.pages) for (const link of p.tels) {
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(link.shown))
+      add('An email address starts a phone call','Use a mail link for the email address.',[p.url],link.shown+' dials '+link.dial,'fix');
+  }
+
   function add(title,how,pages,detail='',level='check') {
     faults.push({title,how,pages,detail,level});
   }
@@ -112,7 +118,12 @@ export function audit(web, job, names) {
 export async function client(web, identity, names, notes) {
   if (!await google.creds()) { notes.push('Search Console is not connected.'); return; }
   const attempt = async (label,fn) => { try { return await fn(); } catch { notes.push(label+' could not be read.'); } };
-  const prop = await attempt('Search Console',()=>google.propertyFor(web.name));
+  let prop;
+  try { prop=await google.propertyFor(web.name); }
+  catch (err) {
+    notes.push(/not been used|disabled/i.test(err.message)?'Search Console API is off for this sign-in.':'Search Console did not respond. Check the sign-in.');
+    return;
+  }
   if (!prop) { notes.push('No matching Search Console property available.'); return; }
   const now = google.dates(90), before = {startDate:google.dates(180).startDate,endDate:google.dates(93).startDate};
   const query = (dimensions,period)=>attempt('Search Console '+(dimensions.join(' and ')||'totals')+' from '+period.startDate,

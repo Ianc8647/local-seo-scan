@@ -56,7 +56,10 @@ export function check(site, opts = {}) {
   for (const p of pages) {
     for (const t of p.tels) { const d = digits(t.dial, country); dialled.add(d); note(tel, `${t.dial}|${inText(t.shown, country).map((x) => x.d)}`, { ...t, d }, p.url); }
     for (const x of p.mails) note(mail, x.to, x, p.url);
-    for (const b of p.blocks) for (const n of inText(b.text, country)) note(shown, n.d, {}, p.url);
+    for (const [i,b] of p.blocks.entries()) {
+      if (p.blocks.slice(Math.max(0,i-3),i+1).some(x=>/^example\b/i.test(x.text.trim()))) continue;
+      for (const n of inText(b.text, country)) note(shown, n.d, {}, p.url);
+    }
   }
   for (const t of tel.values()) {
     const seen = inText(t.shown, country).map((x) => x.d), where = [...t.pages], says = t.shown ? `“${t.shown.slice(0, 60)}”` : 'A button with no words';
@@ -114,7 +117,7 @@ export function check(site, opts = {}) {
     if (noIn.length) add('check', 'Links between pages', `${plural(noIn.length, 'town page')} with no link from any service page`, noIn.map((a) => a.town).join(', ') + '. Menu and footer links weren’t counted.', spots.length ? 'These sentences already name the town, so the link can go there: ' + spots.slice(0, 6).map((s) => `“${s.text}” on ${s.on} can link to ${s.to}`).join('; ') + '.' : 'On the service page you’d send someone in that town to, add a sentence about working there and link the town’s name.', noIn.map((a) => a.page.url));
     if (noOut.length) add('check', 'Links between pages', `${plural(noOut.length, 'town page')} that ${noOut.length === 1 ? 'doesn’t' : 'don’t'} link to any service page`, noOut.map((a) => a.town).join(', ') + '. Menu and footer links weren’t counted.', 'Name the jobs you do most in that town, and link each one to its page.', noOut.map((a) => a.page.url));
   }
-  const linked = new Set(pages.flatMap((p) => p.links.filter((l) => !l.menu && !sameUrl(l.url, p.url)).map((l) => key(l.url)))), lost = pages.slice(1).filter((p) => !linked.has(key(p.url)) && !p.noindex && !/404|thank|not-found/i.test(path(p.url)));
+  const linked = new Set(pages.flatMap((p) => p.links.filter((l) => !l.menu && !sameUrl(l.url, p.url)).map((l) => key(l.url)))), lost = pages.slice(1).filter((p) => !linked.has(key(p.url)) && !p.noindex && !/404|thank|not-found|^\/sitemap\/?$/i.test(path(p.url)));
   if (lost.length && !site.left) add('check', 'Links between pages', `${plural(lost.length, 'page')} with no link in the text we read`, site.folder ? 'They’re in the folder, but no other page links to them.' : 'Menu and footer links do not count.', 'Link to each one from a page people do read, or take it down.', lost.map((p) => p.url));
   for (const d of dead) add('fix', 'Links between pages', 'A link to a page that isn’t there', `${path(d.url)} is missing.`, 'Point the link at the right page, or take it off.', d.from);
   const titles = Map.groupBy(pages.filter((p) => p.title && !p.noindex), (p) => p.title.toLowerCase()); for (const g of titles.values()) if (g.length > 1) add('fix', 'Links between pages', `${g.length} pages have the same title`, `“${g[0].title}”`, 'Give each page a title that says what’s on that page.', g.map((p) => p.url));

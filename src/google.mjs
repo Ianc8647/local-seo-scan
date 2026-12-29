@@ -51,10 +51,24 @@ export async function searchRows(property, { dimensions = ['query'], days = 90, 
   while (rows.length < max) { const j = await search(`sites/${encodeURIComponent(property)}/searchAnalytics/query`, { ...when, dimensions, rowLimit: size, startRow: rows.length, ...(filters.length ? { dimensionFilterGroups: [{ filters }] } : {}) }); const got = j.rows ?? []; rows.push(...got); if (got.length < size) break; }
   return { ...when, rows: rows.slice(0, max).map((r) => ({ ...Object.fromEntries(dimensions.map((d, i) => [d, r.keys[i]])), clicks: r.clicks, impressions: r.impressions, position: Math.round(r.position * 10) / 10 })) };
 }
+// Space free page requests across concurrent scans in this server. Never retry paid calls.
+let nextPageAt = 0;
+async function freePage(url, options) {
+  for (let i=0; ;i++) {
+    const at = Math.max(Date.now(),nextPageAt);
+    nextPageAt = at + 160;
+    await new Promise(resolve=>setTimeout(resolve,at-Date.now()));
+    try { return await call(url,options); }
+    catch(err) {
+      if (i>=3 || !/429|5\d\d/.test(err.message)) throw err;
+      nextPageAt = Math.max(nextPageAt,Date.now()+5000*2**i);
+    }
+  }
+}
 /** One Google Maps search from one spot. Asking for IDs alone is free. Names and websites count towards the person's monthly allowance. */
 export async function mapSearch(textQuery, lat, lon, { radius = 2000, fields = 'places.id', pages = 1 } = {}) {
   const key = await mapsKey(), out = []; if (!key) throw new Setup(HOW.maps); let pageToken;
-  for (let n = 0; n < pages; n++) { const j = await call('https://places.googleapis.com/v1/places:searchText', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key, 'x-goog-fieldmask': pages > 1 ? `${fields},nextPageToken` : fields }, body: JSON.stringify({ textQuery, pageSize: 20, locationBias: { circle: { center: { latitude: lat, longitude: lon }, radius } }, ...(pageToken ? { pageToken } : {}) }) }); out.push(...(j.places ?? [])); if (!(pageToken = j.nextPageToken)) break; }
+  for (let n = 0; n < pages; n++) { const j = await (fields==='places.id'?freePage:call)('https://places.googleapis.com/v1/places:searchText', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key, 'x-goog-fieldmask': pages > 1 ? `${fields},nextPageToken` : fields }, body: JSON.stringify({ textQuery, pageSize: 20, locationBias: { circle: { center: { latitude: lat, longitude: lon }, radius } }, ...(pageToken ? { pageToken } : {}) }) }); out.push(...(j.places ?? [])); if (!(pageToken = j.nextPageToken)) break; }
   return out;
 }
 export async function pageSpeed(url, strategy = 'mobile') {

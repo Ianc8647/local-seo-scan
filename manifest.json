@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "local-seo-scan",
   "display_name": "Local SEO Scan",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Scans every town around a local business, using your own Search Console and Google Maps",
   "author": {
     "name": "Local SEO Scan contributors"

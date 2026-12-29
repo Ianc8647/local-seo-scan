@@ -1,6 +1,6 @@
 {
   "name": "local-seo-scan",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Scans every town around a local business with your own Search Console and Google Maps, inside Claude or any app that runs MCP servers",
   "license": "MIT",
   "keywords": [

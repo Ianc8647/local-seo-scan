@@ -164,3 +164,19 @@ test('checks robots before the first page and keeps sitemap-only dead pages', as
     assert.equal((await readSite(m.url,{local:true})).deadListed.length,1);
   } finally {m.stop();}
 });
+
+test('the end of a service area is not an address',async()=>{
+  const p=page('<h1>SEO agency for businesses</h1><p>Gosford up to Taree, NSW</p>','https://demo.example.com.au/');
+  const info=await identify({pages:[p],name:'demo.example.com.au'});
+  assert.equal(info.near,undefined);
+  assert.equal(info.trade,'seo agency');
+});
+test('a phone link behind an email address needs a fix',()=>{
+  const p=page('<a href="tel:0255500142">team@tap.example</a>','https://tap.example/');
+  const info=audit({pages:[p],name:'tap.example',dead:[]},'plumber',[]);
+  assert.ok(info.faults.some(x=>x.title.includes('starts a phone call') && x.pages[0]===p.url));
+});
+test('an example listing is not another business phone',()=>{
+ const p=page('<p>Example Plumbing</p><p>Phone</p><p>0491 570 006</p><p>Hours</p><p>Mon</p><p>Call us</p><p>02 5550 0142</p>');
+ hasnt(titles([p]),/different phone numbers/);
+});
