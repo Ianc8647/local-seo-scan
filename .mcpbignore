@@ -1,0 +1,5 @@
+example/
+test.mjs
+.github/
+.claude-plugin/
+*.mcpb

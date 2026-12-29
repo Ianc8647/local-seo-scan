@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "local-seo-scan",
+  "display_name": "Local SEO Scan",
+  "version": "0.1.1",
+  "description": "Scans every town around a local business, using your own Search Console and Google Maps",
+  "author": {
+    "name": "Local SEO Scan contributors"
+  },
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "cli.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/cli.mjs"
+      ],
+      "env": {
+        "GOOGLE_MAPS_API_KEY": "${user_config.maps_key}"
+      }
+    }
+  },
+  "user_config": {
+    "maps_key": {
+      "type": "string",
+      "title": "Google Maps key",
+      "description": "Your own key with Places API (New) turned on. You can leave it empty.",
+      "sensitive": true,
+      "required": false,
+      "default": ""
+    }
+  },
+  "compatibility": {
+    "runtimes": {
+      "node": ">=22"
+    }
+  }
+}

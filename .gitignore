@@ -1,0 +1,11 @@
+node_modules/
+*.report.html
+*.mcpb
+
+*.csv
+reports/
+.env*
+*secret*.json
+google.json
+maps-key.txt
+.DS_Store

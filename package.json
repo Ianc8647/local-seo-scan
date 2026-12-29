@@ -1,0 +1,25 @@
+{
+  "name": "local-seo-scan",
+  "version": "0.1.1",
+  "description": "Scans every town around a local business with your own Search Console and Google Maps, inside Claude or any app that runs MCP servers",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "local-seo-scan": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "report.mjs",
+    "src",
+    "data",
+    "vendor",
+    "skills",
+    ".claude-plugin"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}
