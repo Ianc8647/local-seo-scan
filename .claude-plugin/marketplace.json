@@ -7,8 +7,8 @@
     {
       "name": "local-seo-scan",
       "source": "./",
-      "description": "Free local SEO scan by SEO Easily for Claude Code and other MCP apps. Check Google Maps rankings by town, compare competitors and find website faults."
+      "description": "Google Maps rank checker for Claude Code and other MCP clients. See who ranks in the top 3 in each town. Free local SEO tool by SEO Easily."
     }
   ],
-  "description": "Free local SEO scan by SEO Easily for Claude Code and other MCP apps. Check Google Maps rankings by town, compare competitors and find website faults."
+  "description": "Google Maps rank checker for Claude Code and other MCP clients. See who ranks in the top 3 in each town. Free local SEO tool by SEO Easily."
 }

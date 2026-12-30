@@ -1,7 +1,7 @@
 {
   "name": "local-seo-scan",
-  "version": "0.1.3",
-  "description": "Free local SEO scan by SEO Easily for Claude Code and other MCP apps. Check Google Maps rankings by town, compare competitors and find website faults.",
+  "version": "0.1.4",
+  "description": "Google Maps rank checker for Claude Code and other MCP clients. See who ranks in the top 3 in each town. Free local SEO tool by SEO Easily.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -26,5 +26,14 @@
     "name": "SEO Easily",
     "url": "https://seoeasily.com.au/"
   },
-  "homepage": "https://seoeasily.com.au/"
+  "homepage": "https://seoeasily.com.au/",
+  "keywords": [
+    "local-seo",
+    "google-maps",
+    "rank-checker",
+    "seo-audit",
+    "claude-code",
+    "mcp-server",
+    "google-search-console"
+  ]
 }
