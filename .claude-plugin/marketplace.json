@@ -1,13 +1,14 @@
 {
   "name": "local-seo-scan",
   "owner": {
-    "name": "Local SEO Scan contributors"
+    "name": "SEO Easily"
   },
   "plugins": [
     {
       "name": "local-seo-scan",
       "source": "./",
-      "description": "Scans every town around a local business with your own Search Console and Google Maps, inside Claude or any app that runs MCP servers"
+      "description": "Free local SEO scan by SEO Easily for Claude Code and other MCP apps. Check Google Maps rankings by town, compare competitors and find website faults."
     }
-  ]
+  ],
+  "description": "Free local SEO scan by SEO Easily for Claude Code and other MCP apps. Check Google Maps rankings by town, compare competitors and find website faults."
 }

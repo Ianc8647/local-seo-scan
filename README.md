@@ -1,12 +1,26 @@
 # Local SEO Scan
 
-Give Claude one business website. Get an HTML report and a CSV showing how often its Google Maps listing appears near the top for a local service, which competitors appear most often and what to fix on the site.
+A free local SEO scan by [SEO Easily](https://seoeasily.com.au/) for Claude Code and other AI apps that support MCP.
 
-This is a private preview. The code is free under the MIT licence. Google can charge for some lookups.
+Before a sales call, give Claude a business website and ask it to run a scan.
 
-## Install
+> Scan example.com.au
 
-With Node.js 22 or later, Claude Code and GitHub access to this private repository, run the following command.
+The report shows where the business appears on Google Maps by town, which competitors keep making the top three and which pages need work. You can run it without access to the business’s Google account.
+
+In one live scan across 117 towns, a plumber’s best position was 16th. The scan also found nine broken service links and an email link that started a phone call.
+
+**What you get**
+
+An HTML report you can open on a phone or print, plus a CSV. Add your own agency name and logo. SEO Easily branding stays out of the report.
+
+**What you need**
+
+Node.js 22 or later and your own Google Maps key. The plugin shows the expected calls before you run it. Google may charge for website lookups. Search Console is optional.
+
+## Install in Claude Code
+
+With GitHub access to this repository, run this command in your terminal.
 
 ```sh
 claude plugin install local-seo-scan --marketplace Ianc8647/local-seo-scan
@@ -18,7 +32,19 @@ If you already have a local copy, you can install from its root folder.
 claude plugin install local-seo-scan --marketplace .
 ```
 
-Restart Claude Code. For another MCP app, set the server command to `node` and give it the absolute path to `cli.mjs` as its only argument. Use standard input and output.
+Restart Claude Code after installation.
+
+## Use in another AI app
+
+For Codex, Cursor or another app that runs local MCP servers, download this repository and add a server with the following settings.
+
+| Setting | Value |
+| --- | --- |
+| Transport | Standard input and output (stdio) |
+| Command | `node` |
+| Argument | The full path to `cli.mjs` in your local copy |
+
+Ask the app to run `scan_business` with the website address.
 
 ## Connect once
 
@@ -26,9 +52,7 @@ Restart Claude Code. For another MCP app, set the server command to `node` and g
 2. On a Mac, open `Connect Maps.command` and paste the key into the hidden prompt. On other systems run `node cli.mjs key` in a private terminal. The server also reads GOOGLE_MAPS_API_KEY. Never paste a key into chat.
 3. For a client, optionally enable the [Search Console API](https://console.cloud.google.com/apis/library/searchconsole.googleapis.com) in the project that owns your desktop OAuth client. If the app is in testing, use an approved test account. Run `node cli.mjs login "/path/to/desktop-client.json"` and approve read-only access in your browser. The account needs access to the property. A separate connection in another app or on another computer does not carry over.
 
-## Run a scan
-
-> Scan example.com.au
+## Review the scan
 
 The plugin reads public pages and shows the name, main service, area and expected Google calls. Correct any missing detail before approving. If several profiles share the domain, choose a branch using the Google Maps links. A missing website match means an unknown rank. The rest of the report still runs.
 
@@ -49,7 +73,7 @@ Keys and tokens stay in the local configuration folder, normally `~/.config/loca
 
 ## What was checked
 
-Claude Code installed the plugin from a local folder on macOS. A live prospect run matched the business by website and checked 117 towns. Direct checks of the published HTML confirmed nine broken destinations and an email link that dialled a phone number. The phone layout was reviewed at 390 pixels.
+Both the GitHub and local folder installs passed in Claude Code on macOS. The live prospect run matched the business by website. We checked the broken links and email link against the published HTML and reviewed the report at a phone width of 390 pixels.
 
 A second live run covered 405 town centres after a slower ID-only retry. The client had no verified profile match. Its sitemap and homepage index status were checked in Search Console by hand. Performance figures were still processing. The client API connection did not pass the live test. Automated tests use stand-ins for Google. Run them with `npm test`.
 
