@@ -6,7 +6,13 @@ This is a private preview. The code is free under the MIT licence. Google can ch
 
 ## Install
 
-With Node.js 22 or later and Claude Code installed, open the downloaded repository folder in a terminal and run this one command.
+With Node.js 22 or later, Claude Code and GitHub access to this private repository, run the following command.
+
+```sh
+claude plugin install local-seo-scan --marketplace Ianc8647/local-seo-scan
+```
+
+If you already have a local copy, you can install from its root folder.
 
 ```sh
 claude plugin install local-seo-scan --marketplace .
