@@ -1,4 +1,4 @@
-# Local SEO Scan
+# [![Local SEO Scan by SEO Easily. Google Maps rankings by town.](assets/local-seo-scan.png)](https://seoeasily.com.au/)
 
 See where a business ranks on Google Maps in each nearby town. Local SEO Scan is a free Claude Code plugin and MCP server by [SEO Easily](https://seoeasily.com.au/).
 
